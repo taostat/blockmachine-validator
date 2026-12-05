@@ -12,6 +12,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . /app/validator/
 
+ARG VALIDATOR_VERSION
+ENV VALIDATOR_VERSION=${VALIDATOR_VERSION}
 ENV PYTHONUNBUFFERED=1
 
 CMD ["python", "-m", "validator.main"]
