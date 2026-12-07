@@ -1,5 +1,29 @@
 """Tests for the validator version sent to the registry."""
 
+import importlib.util
+import sys
+import types
+from pathlib import Path
+
+if "bittensor" not in sys.modules:
+    bt_stub = types.ModuleType("bittensor")
+    bt_stub.Keypair = type("Keypair", (), {})
+    sys.modules["bittensor"] = bt_stub
+
+_REPO = Path(__file__).resolve().parents[1]
+try:
+    import validator  # noqa: F401
+except ModuleNotFoundError:
+    spec = importlib.util.spec_from_file_location(
+        "validator",
+        _REPO / "__init__.py",
+        submodule_search_locations=[str(_REPO)],
+    )
+    assert spec and spec.loader, "could not bootstrap validator package"
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["validator"] = mod
+    spec.loader.exec_module(mod)
+
 from validator.api import registry_config
 
 
