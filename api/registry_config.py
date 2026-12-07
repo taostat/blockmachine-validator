@@ -6,6 +6,7 @@ validators stay in sync without per-deployment env vars.
 """
 
 import logging
+import os
 from pathlib import Path
 
 import httpx
@@ -18,7 +19,11 @@ _VERSION_FILE = Path(__file__).parent.parent / "VERSION"
 
 
 def get_validator_version() -> str:
-    """Read the validator version from the VERSION file."""
+    """Read the build-provided version, falling back to the local VERSION file."""
+    version = os.getenv("VALIDATOR_VERSION", "").strip()
+    if version:
+        return version
+
     try:
         return _VERSION_FILE.read_text().strip()
     except FileNotFoundError:

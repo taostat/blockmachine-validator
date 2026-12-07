@@ -22,10 +22,12 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then
             echo "overlays=mainnet" >> "$GITHUB_OUTPUT"
             echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+            echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
           else
             # Branch push — build and push the image tagged with the commit
             # SHA; there is no environment to deploy it to (see below).
             echo "tag=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+            echo "version=" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Log in to Quay.io
@@ -47,6 +49,8 @@ jobs:
           tags: |
             quay.io/taostats/blockmachine-validator:${{ steps.env.outputs.tag }}
             quay.io/taostats/blockmachine-validator:latest
+          build-args: |
+            VALIDATOR_VERSION=${{ steps.env.outputs.version }}
           cache-from: type=registry,ref=quay.io/taostats/blockmachine-validator:buildcache
           cache-to: type=registry,ref=quay.io/taostats/blockmachine-validator:buildcache,mode=max
 
